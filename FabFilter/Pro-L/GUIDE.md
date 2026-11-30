@@ -28,6 +28,11 @@ A human-friendly guide for music listeners, producers, and audiophiles. No confu
 
 ---
 
+> [!TIP]
+> **Pre-Configured Presets in this Repository:**
+> - **`XBEAST.ffp` (Everyday Music & Mastering):** Modern style, `1.0 ms` Lookahead, `4x` Oversampling, `1:1 True Peak` ON, `0.0 dBTP` Ceiling.
+> - **`XBEAST - Competitive Gaming.ffp` (Zero-Latency Gaming):** Modern style, `0.0 ms` (Zero) Lookahead, `Off (1x)` Oversampling, True Peak OFF, `-0.5 dBFS` Ceiling for instantaneous, zero-delay sound cues.
+
 ## 1. What is a Limiter and Why Do You Need It?
 
 Think of a limiter as an **automatic bouncer at the door of your sound system**:

@@ -24,6 +24,7 @@ XBEAST-DSP-Presets/
 │   └── XBEAST (Speakers) - Rich Clarity.json
 │
 ├── Equalizer APO + Peace/
+│   ├── FabFilter-LocalService-Fix.ps1
 │   ├── XBEAST (Headphones) - Balanced.peace
 │   ├── XBEAST (Headphones) - Punchy Bass.peace
 │   ├── XBEAST (Headphones) - Heavy Bass.peace
@@ -78,7 +79,8 @@ XBEAST-DSP-Presets/
     │
     └── Pro-L/
         ├── presets/
-        │   └── XBEAST.ffp
+        │   ├── XBEAST.ffp
+        │   └── XBEAST - Competitive Gaming.ffp
         └── GUIDE.md
 ```
 
@@ -136,6 +138,14 @@ System-wide parametric equalization curves for Windows (stored directly in `Equa
        - **Everyday listening:** Leave the block's power button **ON** (green) for maximum loudness.
        - **Before recording your screen or streaming (OBS / Discord):** Click the power button **OFF** (grayed out) with one click to instantly restore clean, distortion-free headroom for your recordings!
        - **Why this beats the Peace slider:** It never gets overwritten when switching Peace presets, and the live peak meter shows in real time if you are pushing into clipping.
+
+#### FabFilter VST Silence Fix in Equalizer APO (LocalService Registry)
+If you host FabFilter plugins (such as Pro-Q, Pro-L 2, or Pro-R 2) inside Equalizer APO, you may encounter an issue where output audio becomes completely silent or cuts out after a brief moment:
+- **Root Cause:** Equalizer APO processes audio inside Windows' audio engine service (`audiodg.exe`), which runs under the `NT AUTHORITY\LOCAL SERVICE` system account. When a FabFilter plugin initializes, it checks `HKEY_CURRENT_USER\Software\FabFilter` for its user registration and license keys. Because the audio engine runs as `LOCAL SERVICE`, it queries the LocalService hive (`HKEY_USERS\S-1-5-19`), where user registry keys do not exist. As a result, the plugin fails licensing validation and mutes all audio.
+- **Automated Fix:** Run [`FabFilter-LocalService-Fix.ps1`](Equalizer%20APO%20%2B%20Peace/FabFilter-LocalService-Fix.ps1):
+  1. Open PowerShell as Administrator (or right click [`FabFilter-LocalService-Fix.ps1`](Equalizer%20APO%20%2B%20Peace/FabFilter-LocalService-Fix.ps1) and choose **Run with PowerShell**).
+  2. The script safely copies your registered FabFilter configuration directly into the LocalService registry branch (`S-1-5-19`), cleaning up temporary files immediately with zero desktop clutter.
+  3. Restart your computer (or restart the Windows Audio service) to reload Equalizer APO with working FabFilter plugins.
 
 #### Windows "Hidden Limiter" vs. Screen Recording Distortion
 - **The Windows "Hidden Limiter" (`CAudioLimiter`):** Windows 10 and 11 feature an internal limiter (`CAudioLimiter` inside the WASAPI shared audio engine in `audiodg.exe`). When an EQ boost pushes peaks above `0 dBFS`, Windows automatically ducks the volume to prevent immediate, harsh square-wave clipping in your headphones. However, this causes **unwanted volume pumping** (vocals ducking every time heavy bass hits) and squashes dynamic punch.
@@ -332,18 +342,18 @@ To ensure the best possible sound across all platforms from desktop VST hosts to
 ##### Tier 1C: FabFilter Pro-L 2 Reference Settings (`XBEAST.ffp`)
 *Configured as the final master guardrail to catch inter-sample peaks, preserve punch, and restore commercial loudness with zero clipping:*
 
-| Parameter                        |                         Setting Value                         | Purpose & Acoustic Rationale                                                                                     |
-| :------------------------------- | :-----------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------- |
-| **Limiting Style**               |                         **`Modern`**                          | Smart algorithm designed for heavy 808s and modern transients; prevents low-end pumping.                         |
-| **Lookahead**                    |                         **`1.0 ms`**                          | Pre-anticipates sudden peaks to curve gain down smoothly, preventing transient click distortion.                 |
-| **Attack**                       |                          **`82 ms`**                          | Balances punchy kick drum and snare snap without squashing initial transient impact.                             |
-| **Release**                      |                         **`450 ms`**                          | Prevents waveform chopping and bass buzz on deep 808s while avoiding unnatural volume pumping.                   |
-| **Channel Linking (Transients)** |                    **`100%`** *(Default)*                     | Full stereo linking on fast peaks to keep center-stage vocal imaging locked and stable.                          |
-| **Channel Linking (Release)**    |                     **`75%`** *(Default)*                     | Subtle stereo unlinking on decay recovery, enhancing natural spatial width without phase drift.                  |
-| **True Peak Limiting**           |                  **`ON` (`1:1 True Peak`)**                   | Clamps inter-sample analog reconstruction peaks directly at the ceiling.                                         |
-| **Oversampling**                 |                           **`4x`**                            | High-resolution anti-aliasing shield; catches inter-sample peaks transparently (~3–4 ms buffer).                 |
-| **Ceiling (Out Slider)**         | **`0.0 dBTP`** *(Listening)*<br>**`-1.0 dBTP`** *(Mastering)* | Unbreakable digital roof; `0.0 dBTP` maximizes volume for playback, `-1.0 dBTP` for streaming exports.           |
-| **Gain Slider**                  |          **`+2 dB to +12 dB`** *(Calibrate to Gear)*          | Adjust upward to match your DAC output voltage and IEM/headphone sensitivity (stay within 1–3 dB red meter dip). |
+| Parameter                        |                        XBEAST (Music)                         |                  XBEAST (Competitive Gaming)                  | Purpose & Acoustic Rationale                                                                                     |
+| :------------------------------- | :-----------------------------------------------------------: | :-----------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------- |
+| **Limiting Style**               |                         **`Modern`**                          |                         **`Modern`**                          | Smart algorithm designed for heavy 808s and modern transients; prevents low-end pumping.                         |
+| **Lookahead**                    |                         **`1.0 ms`**                          |                      **`0.0 ms` (Zero)**                      | Pre-anticipates peaks for music; set to 0.0 ms for instantaneous zero-latency gaming reaction time.              |
+| **Attack**                       |                          **`82 ms`**                          |                          **`82 ms`**                          | Balances punchy kick drum and snare snap without squashing initial transient impact.                             |
+| **Release**                      |                         **`450 ms`**                          |                         **`450 ms`**                          | Prevents waveform chopping and bass buzz on deep 808s while avoiding unnatural volume pumping.                   |
+| **Channel Linking (Transients)** |                    **`100%`** *(Default)*                     |                    **`100%`** *(Default)*                     | Full stereo linking on fast peaks to keep center-stage vocal and audio cue imaging locked and stable.            |
+| **Channel Linking (Release)**    |                     **`75%`** *(Default)*                     |                     **`75%`** *(Default)*                     | Subtle stereo unlinking on decay recovery, enhancing natural spatial width without phase drift.                  |
+| **True Peak Limiting**           |                  **`ON` (`1:1 True Peak`)**                   |                            **OFF**                            | Clamps inter-sample analog peaks for music; turned OFF in competitive gaming to eliminate buffer calculation.    |
+| **Oversampling**                 |                           **`4x`**                            |                         **Off (1x)**                          | High-resolution anti-aliasing shield for music; set to Off (1x) in gaming to ensure absolute zero buffer latency.|
+| **Ceiling (Out Slider)**         | **`0.0 dBTP`** *(Listening)*<br>**`-1.0 dBTP`** *(Mastering)* |                         **`-0.5 dBFS`**                       | Unbreakable digital roof; `-0.5 dBFS` catches sudden loud flashbang or grenade peaks with zero latency.          |
+| **Gain Slider**                  |          **`+2 dB to +12 dB`** *(Calibrate to Gear)*          |          **`+2 dB to +6 dB`** *(Calibrate to Gear)*           | Adjust upward to match your DAC output voltage and IEM/headphone sensitivity (stay within 1–3 dB red meter dip). |
 
 ---
 

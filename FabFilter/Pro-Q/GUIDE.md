@@ -742,6 +742,13 @@ To eliminate audio delay between video and sound:
    - Open Task Manager (or Process Lasso).
    - Set the process `audiodg.exe` CPU Priority to **High**.
    - Set CPU Affinity to lock `audiodg.exe` onto Performance cores (e.g. Core 2 and 4), preventing stuttering from background CPU switching.
+4. **Fix Complete Audio Silence (LocalService Registry Licensing Fix):**
+   - **The Problem:** When loading any FabFilter plugin in Equalizer APO on Windows, all audio output may instantly mute or go silent after a brief period. Equalizer APO runs inside the Windows Audio service engine (`audiodg.exe`) under the `NT AUTHORITY\LOCAL SERVICE` system account. When FabFilter looks for its license keys and configuration, it queries `HKEY_CURRENT_USER\Software\FabFilter`, which does not exist under the LocalService account hive (`HKEY_USERS\S-1-5-19`). Failing to validate licensing, the plugin mutes output completely.
+   - **The Solution:** Run our automated PowerShell helper [`FabFilter-LocalService-Fix.ps1`](../../Equalizer%20APO%20%2B%20Peace/FabFilter-LocalService-Fix.ps1).
+   - **How to Use:**
+     1. Right click [`FabFilter-LocalService-Fix.ps1`](../../Equalizer%20APO%20%2B%20Peace/FabFilter-LocalService-Fix.ps1) and choose **Run with PowerShell** (or run via an elevated PowerShell terminal).
+     2. The script safely copies your licensed FabFilter registry configuration directly into the LocalService profile (`S-1-5-19`) with zero desktop clutter or leftover files.
+     3. Restart your PC (or restart the Windows Audio service), and FabFilter plugins will load seamlessly in Equalizer APO with full sound.
 
 ---
 
@@ -749,6 +756,7 @@ To eliminate audio delay between video and sound:
 
 | What You Hear | Probable Cause | Instant Fix |
 | :--- | :--- | :--- |
+| **Total silence / no sound after adding FabFilter** | FabFilter license cannot be accessed by `audiodg.exe` running under Windows `LocalService`. | Run [`FabFilter-LocalService-Fix.ps1`](../../Equalizer%20APO%20%2B%20Peace/FabFilter-LocalService-Fix.ps1) as Administrator and restart Windows. |
 | **Audio delay in games or videos** | Pro-Q in Linear Phase, or Pro-L 2 Lookahead / Oversampling active. | Switch Pro-Q to **Zero Latency**, set Pro-L 2 Lookahead to **0.0 ms**, and turn Oversampling **Off (1x)**. |
 | **Crackle or static stutters** | Audio buffer underrun in Windows or Mac. | Set `audiodg.exe` to **High Priority** (Windows) or move SoundSource slider one tick toward **Reliable Playback** (Mac). |
 | **Buzzing during deep 808 bass drops** | Pro-L 2 release time is too fast (<40 ms), chopping bass waves. | Set Pro-L 2 Release to **Auto** or increase to **150 ms – 200 ms**. |
